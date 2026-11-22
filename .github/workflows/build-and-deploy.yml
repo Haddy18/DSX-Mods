@@ -1,4 +1,5 @@
-# A push to main is a publish: check, build catalog.json and the covers, deploy to GitHub Pages.
+# A push to main is a publish: check, build catalog.json and the covers, deploy to GitHub Pages, then copy the same
+# files to DSX's Azure storage, which DSX asks when GitHub Pages fails (as on some networks in mainland China).
 # Only merged pull requests reach main (branch protection), and I approve every one.
 name: build and deploy
 
@@ -54,3 +55,37 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      # The copy runs only after Pages is live, so it is never ahead of Pages. When a step here fails, Pages stays
+      # published and the run shows red; re-running the failed job publishes again and copies.
+      # Sign-in: OIDC to the managed identity dsx-mods-publisher (federated subject
+      # repo:Paliverse@4289084/DSX-Mods@1436765834:environment:github-pages, GitHub's ID-based subject for this repo's
+      # github-pages environment, which only main can deploy to), Storage Blob Data
+      # Contributor on container mods only. No secret is stored; both variables are IDs.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/pages
+      - name: Unpack what Pages serves
+        run: |
+          mkdir "$RUNNER_TEMP/site"
+          tar -xf "$RUNNER_TEMP/pages/artifact.tar" -C "$RUNNER_TEMP/site"
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
+      - name: Copy v1/ to dsxdownloads.blob.core.windows.net/mods/v1/
+        run: |
+          set -euo pipefail
+          site="$RUNNER_TEMP/site"
+          opts=(--account-name dsxdownloads --auth-mode login --only-show-errors --output none)
+          # Covers first, then the catalog that names them, then whatever under v1/ Pages no longer serves (takedowns).
+          az storage blob upload-batch "${opts[@]}" --destination mods --destination-path v1/covers --source "$site/v1/covers" --overwrite
+          az storage blob upload "${opts[@]}" --container-name mods --name v1/catalog.json --file "$site/v1/catalog.json" --overwrite
+          az storage blob list --account-name dsxdownloads --auth-mode login --only-show-errors --container-name mods --prefix v1/ \
+            --query "[].name" --output tsv | while read -r name; do
+            if [ ! -f "$site/$name" ]; then
+              az storage blob delete "${opts[@]}" --container-name mods --name "$name"
+              echo "Removed $name: Pages no longer serves it."
+            fi
+          done
