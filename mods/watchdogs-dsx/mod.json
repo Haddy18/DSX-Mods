@@ -1,0 +1,16 @@
+{
+  "$schema": "../../schema/mod.v1.schema.json",
+  "name": "Watch Dogs DSX",
+  "author": { "name": "Haddy18", "url": "https://github.com/Haddy18" },
+  "maintainers": ["Haddy18"],
+  "games": [{ "name": "Watch Dogs", "steam_app_id": 243470, "aliases": ["Watch Dogs 2014"] }],
+  "summary": "Adaptive triggers, haptics and the lightbar for Watch Dogs (2014).",
+  "description": "L2 resists while you aim. R2 clicks once per shot with a pistol, and a rifle or SMG gives a short buzz on every bullet. In a car the brake and the throttle push back. The lightbar follows the state: blue idle, white aiming, red firing, orange in a car. Haptics cover shots, aim, weapon switch and the car.\n\nThe effects stop in menus, loading screens, pauses and cinematics, and come back when you play again.\n\nInstall: NexusTools 1.1.14 in the game folder. Copy watchdogs_dsx.asi, dsxhelper.exe and watchdogs.ini into Watch Dogs\\bin, and the watchdogs_dsx folder into data_win64\\mods. Needs DSX 3.1 or newer with Settings > Networking > Mod system on.",
+  "note": "Needs DSX 3.1 or newer, with Settings > Networking > Mod system on. Needs NexusTools 1.1.14 for the game state probe.",
+  "links": { "home": "https://github.com/Haddy18/watchdogs-dsx-mod", "source": "https://github.com/Haddy18/watchdogs-dsx-mod" },
+  "features": ["triggers", "haptics", "lights"],
+  "transports": ["udp"],
+  "mod_ids": ["watchdogs-dsx"],
+  "requires": { "dsx": "3.1" },
+  "status": "listed"
+}
