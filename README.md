@@ -25,10 +25,10 @@ DSX only links to a mod's page. It never downloads, installs or runs mods.
 
 A mod is listed when:
 
-1. **It works with DSX.** The mod sends trigger, light, rumble, haptics, audio or button data to DSX over UDP or the mod pipe (the [developer kit](kit/)).
+1. **It works with DSX.** The mod sends trigger, light, rumble, haptics, audio or button data to DSX over UDP or the mod pipe (the [developer kit](kit/)), or to the virtual DualSense that DSX creates.
 2. **It is free to download.**
 3. **It is posted by its author, or with the author's permission.**
-4. **It is hosted on a known mod site**: one of the sites in [tools/allowed-hosts.txt](tools/allowed-hosts.txt) (Nexus Mods, GitHub, Steam, ModDB, BeamNG, GitLab, Codeberg, Race Element). DSX does not show links to other sites. To add a site, ask in an issue.
+4. **It is hosted on a known mod site**: one of the sites in [tools/allowed-hosts.txt](tools/allowed-hosts.txt) (Nexus Mods, GitHub, Steam, ModDB, BeamNG, GitLab, Codeberg, Race Element, mod.io). DSX does not show links to other sites. To add a site, ask in an issue.
 
 > **Online games with anti-cheat:** a mod for an online game with anti-cheat may get players banned. DSX lists such mods like any other; the risk is the player's. Authors: say so in the mod's note.
 

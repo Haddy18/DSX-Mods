@@ -4,7 +4,7 @@
 
 **What changes:**
 
-- [ ] The mod works with DSX (it sends data to DSX over UDP or the mod pipe).
+- [ ] The mod works with DSX (it sends data to DSX over UDP or the mod pipe, or to the virtual DualSense DSX creates).
 - [ ] The mod is free to download.
 - [ ] I am the mod's author, or I have the author's permission to list it.
 - [ ] The mod page is on an allowed site (tools/allowed-hosts.txt).

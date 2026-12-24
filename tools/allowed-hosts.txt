@@ -10,3 +10,5 @@ beamng.com
 gitlab.com
 codeberg.org
 race.elementfuture.com
+# DSX 3.2.0.16 and newer show links to mod.io; older versions leave such a mod out.
+mod.io
