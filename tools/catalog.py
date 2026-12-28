@@ -45,7 +45,7 @@ MOD_ID_RE = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
 GITHUB_USER_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$")
 VERSION_RE = re.compile(r"^\d+(\.\d+){0,3}$")
 FEATURES = ("triggers", "lights", "rumble", "haptics", "audio", "remap")
-TRANSPORTS = ("udp", "pipe")
+TRANSPORTS = ("udp", "pipe", "virtual-dualsense")
 STATUSES = ("listed", "deprecated")
 # Characters per field. DSX drops an entry over these caps.
 CAPS = {"name": 80, "author": 60, "game": 100, "summary": 100, "description": 2000, "note": 160, "reason": 200, "url": 300}
@@ -431,7 +431,7 @@ FORM_FIELDS = {
 }
 FEATURE_LABELS = {"Adaptive triggers": "triggers", "Light bar and LEDs": "lights", "Rumble": "rumble",
                   "Haptics": "haptics", "Audio": "audio", "Button remapping": "remap"}
-TRANSPORT_LABELS = {"UDP": "udp", "Mod pipe": "pipe"}
+TRANSPORT_LABELS = {"UDP": "udp", "Mod pipe": "pipe", "Virtual DualSense": "virtual-dualsense"}
 ATTACHMENT_RE = re.compile(r"https://github\.com/user-attachments/assets/[0-9a-fA-F-]{36}")
 
 
@@ -609,13 +609,14 @@ def self_check() -> None:
             body = ("### Mod name\n\nNew Mod\n\n### Author name\n\n@Someone\n\n### Game\n\nSome Game\n\n### Steam App ID\n\n123\n\n"
                     "### Summary\n\nDoes things.\n\n### Description\n\nLong text.\n\n### Requirement or limit\n\n_No response_\n\n"
                     "### Mod page\n\nhttps://github.com/someone/new-mod\n\n### What it controls\n\n- [X] Adaptive triggers\n- [ ] Rumble\n- [x] Light bar and LEDs\n\n"
-                    "### How it talks to DSX\n\n- [X] UDP\n\n### Cover image\n\n![cover](https://github.com/user-attachments/assets/0123abcd-0123-4567-89ab-0123456789ab)\n")
+                    "### How it talks to DSX\n\n- [X] UDP\n- [ ] Mod pipe\n- [X] Virtual DualSense\n\n### Cover image\n\n![cover](https://github.com/user-attachments/assets/0123abcd-0123-4567-89ab-0123456789ab)\n")
             event = ROOT / "event.json"
             event.write_text(json.dumps({"issue": {"body": body, "labels": [{"name": "submission"}, {"name": "accepted"}],
                                                    "user": {"login": "someone"}}}), encoding="utf-8")
             new_id = intake(event, fetch=lambda url: image("PNG"))
             made = json.loads((mods / new_id / "mod.json").read_text(encoding="utf-8"))
             assert new_id == "new-mod" and made["author"] == {"name": "Someone"} and made["features"] == ["triggers", "lights"], made
+            assert made["transports"] == ["udp", "virtual-dualsense"], made
             assert made["games"] == [{"name": "Some Game", "steam_app_id": 123}] and "note" not in made and made["maintainers"] == ["someone"]
             assert validate_all() == {}, validate_all()
 
@@ -625,7 +626,7 @@ def self_check() -> None:
                                                    "user": {"login": "someone"}}}), encoding="utf-8")
             assert intake(event) == "new-mod"
             made = json.loads((mods / "new-mod" / "mod.json").read_text(encoding="utf-8"))
-            assert made["summary"] == "Does other things." and made["features"] == ["triggers", "lights"] and made["transports"] == ["udp"], made
+            assert made["summary"] == "Does other things." and made["features"] == ["triggers", "lights"] and made["transports"] == ["udp", "virtual-dualsense"], made
             assert validate_all() == {}, validate_all()
             assert broken(summary="\U0001F3AE" * 51), "caps count UTF-16 units, as DSX does"
             assert broken(links={"home": "https://github.com/ünicode"}), "links must be ASCII, as DSX requires"

@@ -44,7 +44,7 @@ mods/<id>/cover.jpg        (or .png, .webp, .avif; optional, at least 320x180, a
 | `note` | Optional, at most 160 characters, one line. |
 | `links.home` | Required: the mod's page. `links.source` optional. https only, on a site in [tools/allowed-hosts.txt](tools/allowed-hosts.txt). |
 | `features` | One or more of `triggers`, `lights`, `rumble`, `haptics`, `audio`, `remap`. |
-| `transports` | `udp` and/or `pipe`: how the mod talks to DSX. |
+| `transports` | One or more of `udp`, `pipe`, `virtual-dualsense`: how the mod talks to DSX. `virtual-dualsense` is for a mod that sends its effects to a DualSense, which can be the virtual one DSX creates; put "Needs DSX+ over Bluetooth" in its `note`. |
 | `mod_ids` | Optional: the `ModId` values the mod sends (1-64 of `A-Z a-z 0-9 . _ -`), unique in the catalog. |
 | `requires.dsx` | Optional: the oldest DSX version the mod works with. Older DSX versions hide the mod. |
 | `status` | `listed`, or `deprecated` (needs a `reason`; DSX hides deprecated mods today). |

@@ -98,6 +98,7 @@ body:
       options:
         - label: UDP
         - label: Mod pipe
+        - label: Virtual DualSense
   - type: input
     id: mod_ids
     attributes:
